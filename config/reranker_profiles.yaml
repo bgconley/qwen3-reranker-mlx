@@ -1,0 +1,132 @@
+# Qwen3 Reranker Service Profiles
+# Compatible with wekadocs-matrix reranker provider interface
+#
+# Each profile defines a model configuration with prompt templates,
+# scoring method, and operational limits.
+
+profiles:
+  qwen3_4b_mlx_fp16:
+    description: "Qwen3-Reranker-4B in MLX FP16 format (Lipdog conversion)"
+    provider: "mlx-lm"
+    model_id: "Lipdog/Qwen3-Reranker-4B-mlx-fp16"
+
+    scoring:
+      method: "yes_no_next_token_prob"
+      yes_token: "yes"
+      no_token: "no"
+
+      # System prefix: sets up the yes/no judgment task
+      # From official Qwen3-Reranker model card
+      prefix: |
+        <|im_start|>system
+        Judge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be "yes" or "no".<|im_end|>
+        <|im_start|>user
+
+      # Query template: formats the instruction/query/document
+      # {prefix} is prepended, instruction/query/doc are formatted in
+      query_template: "<Instruct>: {instruction}\n<Query>: {query}\n<Document>: {doc}"
+
+      # Suffix: closes user turn and starts assistant with empty think block
+      # This triggers the model to output yes/no as next token
+      suffix: |+
+        <|im_end|>
+        <|im_start|>assistant
+        <think>
+
+        </think>
+
+    limits:
+      # Maximum total sequence length in tokens
+      max_length: 4096
+      # Hard cap for max_length override requests
+      max_length_hard_cap: 8192
+      # Maximum documents per single rerank request
+      max_docs_per_request: 200
+      # Maximum query character length (before tokenization)
+      max_query_chars: 8000
+      # Maximum document character length (before tokenization)
+      max_doc_chars: 20000
+
+    batching:
+      # Number of query-doc pairs per forward pass
+      batch_size: 8
+      # Maximum concurrent forward passes (memory guard)
+      max_concurrent_forwards: 1
+
+    defaults:
+      # Default instruction when none provided in request
+      instruction: "Given a web search query, retrieve relevant passages that answer the query"
+
+  # Alternative 8k context profile for longer documents
+  qwen3_4b_mlx_fp16_8k:
+    description: "Qwen3-Reranker-4B MLX FP16 with 8k context"
+    provider: "mlx-lm"
+    model_id: "Lipdog/Qwen3-Reranker-4B-mlx-fp16"
+
+    scoring:
+      method: "yes_no_next_token_prob"
+      yes_token: "yes"
+      no_token: "no"
+      prefix: |
+        <|im_start|>system
+        Judge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be "yes" or "no".<|im_end|>
+        <|im_start|>user
+
+      query_template: "<Instruct>: {instruction}\n<Query>: {query}\n<Document>: {doc}"
+      suffix: |+
+        <|im_end|>
+        <|im_start|>assistant
+        <think>
+
+        </think>
+
+    limits:
+      max_length: 8192
+      max_length_hard_cap: 8192
+      max_docs_per_request: 100
+      max_query_chars: 16000
+      max_doc_chars: 40000
+
+    batching:
+      batch_size: 4
+      max_concurrent_forwards: 1
+
+    defaults:
+      instruction: "Given a web search query, retrieve relevant passages that answer the query"
+
+  # Quantized fallback profile (use if memory constrained)
+  qwen3_4b_mlx_4bit:
+    description: "Qwen3-Reranker-4B in 4-bit quantized MLX format"
+    provider: "mlx-lm"
+    model_id: "vserifsaglam/Qwen3-Reranker-4B-4bit-MLX"
+
+    scoring:
+      method: "yes_no_next_token_prob"
+      yes_token: "yes"
+      no_token: "no"
+      prefix: |
+        <|im_start|>system
+        Judge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be "yes" or "no".<|im_end|>
+        <|im_start|>user
+
+      query_template: "<Instruct>: {instruction}\n<Query>: {query}\n<Document>: {doc}"
+      suffix: |+
+        <|im_end|>
+        <|im_start|>assistant
+        <think>
+
+        </think>
+
+    limits:
+      max_length: 4096
+      max_length_hard_cap: 8192
+      max_docs_per_request: 200
+      max_query_chars: 8000
+      max_doc_chars: 20000
+
+    batching:
+      batch_size: 16
+      max_concurrent_forwards: 1
+
+    defaults:
+      instruction: "Given a web search query, retrieve relevant passages that answer the query"
