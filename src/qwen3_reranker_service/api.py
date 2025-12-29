@@ -127,7 +127,7 @@ async def lifespan(app: FastAPI):
 # Create FastAPI app
 app = FastAPI(
     title="Qwen3 Reranker Service",
-    description="MLX-native Qwen3-Reranker-4B HTTP service for macOS Apple Silicon",
+    description="MLX-native Qwen3-Reranker HTTP service for macOS Apple Silicon",
     version=__version__,
     lifespan=lifespan,
 )

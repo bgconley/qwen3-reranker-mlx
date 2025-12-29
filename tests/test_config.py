@@ -140,7 +140,7 @@ class TestServiceSettings:
         try:
             settings = ServiceSettings()
 
-            assert settings.profile == "qwen3_4b_mlx_fp16"
+            assert settings.profile == "qwen3_06b_bf16"
             assert settings.port == 9003
             assert settings.host == "127.0.0.1"
             assert settings.log_level == "INFO"

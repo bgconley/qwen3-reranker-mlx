@@ -3,12 +3,12 @@
 
 service:
   host: "127.0.0.1"
-  port: 9003
+  port: 9005
   log_level: "INFO"
   log_format: "json"  # "json" or "console"
 
 # Active profile from reranker_profiles.yaml
-profile: "qwen3_4b_mlx_fp16"
+profile: "qwen3_06b_bf16"
 
 # Request timeouts (seconds)
 timeouts:

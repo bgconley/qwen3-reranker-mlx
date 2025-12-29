@@ -214,8 +214,8 @@ class TestConfigResponse:
     def test_config_response(self) -> None:
         """Test config response structure."""
         response = ConfigResponse(
-            profile_name="qwen3_4b_mlx_fp16",
-            model_id="Lipdog/Qwen3-Reranker-4B-mlx-fp16",
+            profile_name="qwen3_06b_bf16",
+            model_id="./Qwen3-Reranker-0.6B-mlx-bf16",
             max_length=4096,
             batch_size=8,
             max_concurrent_forwards=1,
@@ -226,7 +226,7 @@ class TestConfigResponse:
             scoring_method="yes_no_next_token_prob",
         )
 
-        assert response.profile_name == "qwen3_4b_mlx_fp16"
+        assert response.profile_name == "qwen3_06b_bf16"
         assert response.max_length == 4096
 
 

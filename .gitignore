@@ -58,6 +58,9 @@ logs/
 # Model cache (MLX downloads models here)
 ~/.cache/huggingface/
 
+# Local MLX conversions
+Qwen3-Reranker-0.6B-mlx-bf16/
+
 # Evaluation data (may contain sensitive queries)
 eval/*.jsonl
 eval/results/

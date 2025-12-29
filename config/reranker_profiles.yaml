@@ -57,6 +57,43 @@ profiles:
       # Default instruction when none provided in request
       instruction: "Given a web search query, retrieve relevant passages that answer the query"
 
+  # Smaller BF16 profile for lower memory usage
+  qwen3_06b_bf16:
+    description: "Qwen3-Reranker-0.6B converted to MLX BF16 (local)"
+    provider: "mlx-lm"
+    model_id: "./Qwen3-Reranker-0.6B-mlx-bf16"
+
+    scoring:
+      method: "yes_no_next_token_prob"
+      yes_token: "yes"
+      no_token: "no"
+      prefix: |
+        <|im_start|>system
+        Judge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be "yes" or "no".<|im_end|>
+        <|im_start|>user
+
+      query_template: "<Instruct>: {instruction}\n<Query>: {query}\n<Document>: {doc}"
+      suffix: |+
+        <|im_end|>
+        <|im_start|>assistant
+        <think>
+
+        </think>
+
+    limits:
+      max_length: 4096
+      max_length_hard_cap: 8192
+      max_docs_per_request: 200
+      max_query_chars: 8000
+      max_doc_chars: 20000
+
+    batching:
+      batch_size: 8
+      max_concurrent_forwards: 1
+
+    defaults:
+      instruction: "Given a web search query, retrieve relevant passages that answer the query"
+
   # Alternative 8k context profile for longer documents
   qwen3_4b_mlx_fp16_8k:
     description: "Qwen3-Reranker-4B MLX FP16 with 8k context"

@@ -105,7 +105,7 @@ class ServiceSettings(BaseSettings):
     )
 
     # Profile selection
-    profile: str = Field(default="qwen3_4b_mlx_fp16", description="Profile name to load")
+    profile: str = Field(default="qwen3_06b_bf16", description="Profile name to load")
 
     # Service binding
     host: str = Field(default="127.0.0.1", description="Host to bind to")

@@ -1,12 +1,13 @@
 # Qwen3 Reranker Service
 
-MLX-native HTTP reranker service running **Qwen3-Reranker-4B** on macOS Apple Silicon.
+MLX-native HTTP reranker service running **Qwen3-Reranker** models on macOS Apple Silicon.
 
 ## Overview
 
 This service provides a standalone reranker API that is **drop-in compatible** with the `wekadocs-matrix` reranker provider interface. It uses:
 
-- **Model**: [Lipdog/Qwen3-Reranker-4B-mlx-fp16](https://huggingface.co/Lipdog/Qwen3-Reranker-4B-mlx-fp16) (MLX FP16 format)
+- **Default model**: local MLX BF16 conversion of [Qwen/Qwen3-Reranker-0.6B](https://huggingface.co/Qwen/Qwen3-Reranker-0.6B) at `./Qwen3-Reranker-0.6B-mlx-bf16`
+- **Optional model**: [Lipdog/Qwen3-Reranker-4B-mlx-fp16](https://huggingface.co/Lipdog/Qwen3-Reranker-4B-mlx-fp16) (MLX FP16 format)
 - **Framework**: MLX-LM for efficient inference on Apple Silicon
 - **API**: FastAPI with the same interface as `bge-reranker-service`
 
@@ -22,7 +23,7 @@ This service provides a standalone reranker API that is **drop-in compatible** w
 
 - **macOS** on Apple Silicon (M1/M2/M3)
 - **Python 3.11+**
-- **~10-12 GB** available unified memory (8 GB for model + overhead)
+- **Memory**: depends on profile; 0.6B uses substantially less than the 4B model (~10-12 GB)
 
 ## Installation
 
@@ -36,6 +37,17 @@ source .venv/bin/activate
 
 # Install dependencies
 pip install -e ".[dev]"
+```
+
+## Model Conversion (Default Profile)
+
+The default profile expects a local MLX BF16 conversion at
+`./Qwen3-Reranker-0.6B-mlx-bf16`. Convert it once:
+
+```bash
+mlx_lm.convert \
+  --hf-path Qwen/Qwen3-Reranker-0.6B \
+  --mlx-path ./Qwen3-Reranker-0.6B-mlx-bf16
 ```
 
 ## Quick Start
@@ -72,7 +84,7 @@ curl -X POST http://127.0.0.1:9003/v1/rerank \
       "Berlin is the capital of Germany.",
       "The Eiffel Tower is in Paris."
     ],
-    "model": "qwen3-reranker-4b"
+    "model": "qwen3-reranker-0.6b"
   }'
 ```
 
@@ -84,7 +96,7 @@ Response:
     {"index": 2, "score": 0.8234},
     {"index": 1, "score": 0.0123}
   ],
-  "model": "Lipdog/Qwen3-Reranker-4B-mlx-fp16",
+  "model": "./Qwen3-Reranker-0.6B-mlx-bf16",
   "meta": {
     "max_length": 4096,
     "batch_size": 8,
@@ -121,7 +133,7 @@ Rerank documents for a query. **Compatible with wekadocs-matrix**.
     {"index": 0, "score": 0.95},
     {"index": 2, "score": 0.82}
   ],
-  "model": "Lipdog/Qwen3-Reranker-4B-mlx-fp16",
+  "model": "./Qwen3-Reranker-0.6B-mlx-bf16",
   "meta": {...}
 }
 ```
@@ -148,7 +160,7 @@ Current service configuration.
 
 | Variable | Default | Description |
 |----------|---------|-------------|
-| `QWEN_RERANK_PROFILE` | `qwen3_4b_mlx_fp16` | Profile from `reranker_profiles.yaml` |
+| `QWEN_RERANK_PROFILE` | `qwen3_06b_bf16` | Profile from `reranker_profiles.yaml` |
 | `QWEN_RERANK_PORT` | `9003` | Service port |
 | `QWEN_RERANK_HOST` | `127.0.0.1` | Bind host |
 | `QWEN_RERANK_LOG_LEVEL` | `INFO` | Log level (DEBUG, INFO, WARNING, ERROR) |
@@ -160,9 +172,15 @@ Current service configuration.
 
 Profiles are defined in `config/reranker_profiles.yaml`:
 
-- `qwen3_4b_mlx_fp16`: Default FP16 model with 4096 max length
+- `qwen3_06b_bf16`: Default 0.6B MLX BF16 model at `./Qwen3-Reranker-0.6B-mlx-bf16`
+- `qwen3_4b_mlx_fp16`: 4B FP16 model with 4096 max length
 - `qwen3_4b_mlx_fp16_8k`: Extended 8k context for longer documents
 - `qwen3_4b_mlx_4bit`: 4-bit quantized for lower memory usage
+
+To use the 4B model at startup:
+```bash
+export QWEN_RERANK_PROFILE=qwen3_4b_mlx_fp16
+```
 
 ## Integration with wekadocs-matrix
 
@@ -190,7 +208,8 @@ The service implements the official Qwen3 reranker scoring method:
 
 ### Memory
 
-- **FP16 model**: ~8 GB for weights, ~10-12 GB total working set
+- **0.6B BF16 model**: lower memory footprint; exact usage depends on max_length and batch_size
+- **4B FP16 model**: ~8 GB for weights, ~10-12 GB total working set
 - **4-bit model**: ~2-3 GB for weights, ~4-6 GB total working set
 
 ### Throughput
